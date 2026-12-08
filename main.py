@@ -28,6 +28,7 @@ coins = {}       # mint -> stats dict
 positions = {}   # mint -> dict(entry_slot, peak_ratio, tp_done, entries)
 traded = set()
 blacklist = set()
+active = deque()  # (slot, mint) of recent trades, for candidate scans
 first_slot = None
 
 
@@ -59,6 +60,7 @@ def ingest(state, batch):
                 st["launch_price"] = price_of(curve)
         elif e["event"] == "TradeEvent":
             st["trades"] += 1
+            active.append((slot, mint))
             sol = int(e.get("quote_amount") or e.get("sol_amount") or 0)
             st["tape"].append((slot, bool(e.get("is_buy")), sol, e.get("user")))
             if e.get("creator") and st["creator"] is None:
@@ -66,8 +68,13 @@ def ingest(state, batch):
             # Creator dumping hard blacklists the coin for good.
             if (not e.get("is_buy")) and e.get("user") == st["creator"] and sol >= SOL // 2:
                 blacklist.add(mint)
-    # Keep tapes and price history bounded to the last five minutes.
-    for mint, st in coins.items():
+    # Keep tapes and price history bounded, touching only mints that
+    # traded in this batch (plus held positions) so ingest stays linear.
+    touched = {e["mint"] for e in batch["events"]} | set(state.positions)
+    for mint in touched:
+        st = coins.get(mint)
+        if st is None:
+            continue
         while st["tape"] and st["tape"][0][0] < slot - SLOT_5M:
             st["tape"].popleft()
         curve = state.curves.get(mint)
@@ -187,8 +194,10 @@ def on_batch(state, batch):
     # Pace guardrail: after ~4h, if distinct coins lag, relax filters.
     relaxed = elapsed > 36000 and len(traded) < 16
     if slots_free > 0 and len(orders) < caps["max_orders_per_batch"]:
+        while active and active[0][0] < slot - SLOT_60S:
+            active.popleft()
         scored = []
-        for mint in coins:
+        for mint in {m for _t, m in active}:
             if mint in state.positions or mint in selling:
                 continue
             if mint in traded and positions.get(mint, {}).get("entries", 0) >= 2:

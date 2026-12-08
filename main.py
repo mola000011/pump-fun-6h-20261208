@@ -129,7 +129,7 @@ def candidate_score(state, mint, slot, relaxed):
     if old_price <= 0:
         return None
     rise5 = now_price / old_price - 1.0
-    if rise5 < 0.30 or rise5 > 0.70:
+    if rise5 < 0.35 or rise5 > 0.90:
         return None
     if st["launch_price"] > 0 and now_price > 4.0 * st["launch_price"]:
         return None
@@ -164,7 +164,7 @@ def exit_orders(state, batch):
             sell_all = "stop loss"
         elif pos["tp_done"] and ratio <= TRAIL_RATIO * pos["peak_ratio"]:
             sell_all = "trailing stop"
-        elif held >= SLOT_5M and ratio < 1.05 and not pos["tp_done"]:
+        elif held >= SLOT_10M and ratio < 1.10 and not pos["tp_done"]:
             sell_all = "time stop"
         elif held >= SLOT_45M:
             sell_all = "max hold"

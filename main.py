@@ -133,7 +133,7 @@ def candidate_score(state, mint, slot, relaxed):
         return None
     if st["launch_price"] > 0 and now_price > 4.0 * st["launch_price"]:
         return None
-    if now_price < 0.95 * max(p for _t, p in st["prices"]):
+    if buy60 - sell60 < SOL // 2:
         return None
     net60 = (buy60 - sell60) / SOL
     return net60 + 0.05 * len(buyers60) + min(rise5, 1.0)

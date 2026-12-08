@@ -17,12 +17,12 @@ SLOT_10M = 1500
 SLOT_45M = 6750
 MIN_AGE = 750           # 2 minutes: skip launch chaos
 MAX_AGE = SLOT_45M
-MIN_RESERVE = 5 * SOL
+MIN_RESERVE = 8 * SOL
 TARGET_SIZE = 5 * SOL // 100
 MIN_SIZE = 2 * SOL // 100
-STOP_RATIO = 0.80
-TAKE_RATIO = 1.35
-TRAIL_RATIO = 0.80
+STOP_RATIO = 0.85
+TAKE_RATIO = 1.25
+TRAIL_RATIO = 0.85
 
 coins = {}       # mint -> stats dict
 positions = {}   # mint -> dict(entry_slot, peak_ratio, tp_done, entries)
@@ -118,9 +118,9 @@ def candidate_score(state, mint, slot, relaxed):
     if st["trades"] < 40:
         return None
     buy60, sell60, buyers60 = flow_window(st, slot, SLOT_60S)
-    if len(buyers60) < (4 if relaxed else 6):
+    if len(buyers60) < (4 if relaxed else 8):
         return None
-    if buy60 <= sell60 or buy60 < 2.0 * max(sell60, 1):
+    if buy60 <= sell60 or buy60 < 3.0 * max(sell60, 1):
         return None
     if not st["prices"]:
         return None
@@ -129,7 +129,7 @@ def candidate_score(state, mint, slot, relaxed):
     if old_price <= 0:
         return None
     rise5 = now_price / old_price - 1.0
-    if rise5 < 0.25 or rise5 > 1.00:
+    if rise5 < 0.40 or rise5 > 0.80:
         return None
     if st["launch_price"] > 0 and now_price > 4.0 * st["launch_price"]:
         return None
@@ -164,7 +164,7 @@ def exit_orders(state, batch):
             sell_all = "stop loss"
         elif pos["tp_done"] and ratio <= TRAIL_RATIO * pos["peak_ratio"]:
             sell_all = "trailing stop"
-        elif held >= SLOT_10M and ratio < 1.10 and not pos["tp_done"]:
+        elif held >= SLOT_5M and ratio < 1.05 and not pos["tp_done"]:
             sell_all = "time stop"
         elif held >= SLOT_45M:
             sell_all = "max hold"

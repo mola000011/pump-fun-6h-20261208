@@ -15,7 +15,7 @@ SLOT_60S = 150          # ~0.4s per slot
 SLOT_5M = 750
 SLOT_10M = 1500
 SLOT_45M = 6750
-MIN_AGE = 1000           # 2 minutes: skip launch chaos
+MIN_AGE = 750           # 2 minutes: skip launch chaos
 MAX_AGE = SLOT_45M
 MIN_RESERVE = 8 * SOL
 TARGET_SIZE = 5 * SOL // 100
@@ -118,7 +118,7 @@ def candidate_score(state, mint, slot, relaxed):
     if st["trades"] < 40:
         return None
     buy60, sell60, buyers60 = flow_window(st, slot, SLOT_60S)
-    if len(buyers60) < (4 if relaxed else 7):
+    if len(buyers60) < (4 if relaxed else 8):
         return None
     if buy60 <= sell60 or buy60 < 2.5 * max(sell60, 1):
         return None

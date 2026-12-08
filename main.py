@@ -18,11 +18,11 @@ SLOT_45M = 6750
 MIN_AGE = 750           # 2 minutes: skip launch chaos
 MAX_AGE = SLOT_45M
 MIN_RESERVE = 8 * SOL
-TARGET_SIZE = 5 * SOL // 100
+TARGET_SIZE = 8 * SOL // 100
 MIN_SIZE = 2 * SOL // 100
-STOP_RATIO = 0.80
-TAKE_RATIO = 1.40
-TRAIL_RATIO = 0.80
+STOP_RATIO = 0.85
+TAKE_RATIO = 1.25
+TRAIL_RATIO = 0.85
 
 coins = {}       # mint -> stats dict
 positions = {}   # mint -> dict(entry_slot, peak_ratio, tp_done, entries)

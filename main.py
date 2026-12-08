@@ -20,7 +20,7 @@ MAX_AGE = SLOT_45M
 MIN_RESERVE = 8 * SOL
 TARGET_SIZE = 5 * SOL // 100
 MIN_SIZE = 2 * SOL // 100
-STOP_RATIO = 0.85
+STOP_RATIO = 0.90
 TAKE_RATIO = 1.15
 TRAIL_RATIO = 0.90
 
@@ -166,7 +166,7 @@ def exit_orders(state, batch):
             sell_all = "stop loss"
         elif pos["tp_done"] and ratio <= TRAIL_RATIO * pos["peak_ratio"]:
             sell_all = "trailing stop"
-        elif held >= SLOT_5M and ratio < 1.05 and not pos["tp_done"]:
+        elif held >= 450 and ratio < 1.00 and not pos["tp_done"]:
             sell_all = "time stop"
         elif held >= SLOT_45M:
             sell_all = "max hold"

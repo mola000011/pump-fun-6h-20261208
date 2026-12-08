@@ -15,13 +15,13 @@ SLOT_60S = 150          # ~0.4s per slot
 SLOT_5M = 750
 SLOT_10M = 1500
 SLOT_45M = 6750
-MIN_AGE = 300           # 2 minutes: skip launch chaos
+MIN_AGE = 750           # 2 minutes: skip launch chaos
 MAX_AGE = SLOT_45M
-MIN_RESERVE = 25 * SOL // 10
-TARGET_SIZE = 8 * SOL // 100
+MIN_RESERVE = 5 * SOL
+TARGET_SIZE = 5 * SOL // 100
 MIN_SIZE = 2 * SOL // 100
-STOP_RATIO = 0.75
-TAKE_RATIO = 1.50
+STOP_RATIO = 0.80
+TAKE_RATIO = 1.35
 TRAIL_RATIO = 0.80
 
 coins = {}       # mint -> stats dict
@@ -115,12 +115,12 @@ def candidate_score(state, mint, slot, relaxed):
     reserve = curve.real_quote_reserves
     if reserve < (2 * SOL if relaxed else MIN_RESERVE):
         return None
-    if st["trades"] < 20:
+    if st["trades"] < 40:
         return None
     buy60, sell60, buyers60 = flow_window(st, slot, SLOT_60S)
-    if len(buyers60) < (3 if relaxed else 4):
+    if len(buyers60) < (4 if relaxed else 6):
         return None
-    if buy60 <= sell60 or buy60 < 1.4 * max(sell60, 1):
+    if buy60 <= sell60 or buy60 < 2.0 * max(sell60, 1):
         return None
     if not st["prices"]:
         return None
@@ -129,7 +129,7 @@ def candidate_score(state, mint, slot, relaxed):
     if old_price <= 0:
         return None
     rise5 = now_price / old_price - 1.0
-    if rise5 < 0.10 or rise5 > 1.80:
+    if rise5 < 0.25 or rise5 > 1.00:
         return None
     if st["launch_price"] > 0 and now_price > 4.0 * st["launch_price"]:
         return None

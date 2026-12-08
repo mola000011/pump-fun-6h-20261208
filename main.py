@@ -20,9 +20,9 @@ MAX_AGE = SLOT_45M
 MIN_RESERVE = 8 * SOL
 TARGET_SIZE = 5 * SOL // 100
 MIN_SIZE = 2 * SOL // 100
-STOP_RATIO = 0.85
-TAKE_RATIO = 1.15
-TRAIL_RATIO = 0.90
+STOP_RATIO = 0.92
+TAKE_RATIO = 1.25
+TRAIL_RATIO = 0.85
 
 coins = {}       # mint -> stats dict
 positions = {}   # mint -> dict(entry_slot, peak_ratio, tp_done, entries)
